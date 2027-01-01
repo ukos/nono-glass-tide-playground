@@ -1,16 +1,52 @@
 <!DOCTYPE html>
+<!-- turn-wrapper -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1F6E78">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GLASS TIDE — 干満の回廊</title>
+<meta name="description" content="干潮のあいだだけ現れる石畳を渡り、係留環を引き上げ、灯台をめざす探索アドベンチャー。">
+<meta name="theme-color" content="#0d262e">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0d262e;touch-action:none;overscroll-behavior:none}
+body{position:fixed;inset:0}
+#g{position:fixed;left:0;top:0;border:0;display:block;transform-origin:0 0;background:#0d262e}
+#sa{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+</style>
 </head>
 <body>
-<h1>GLASS TIDE — 干満の回廊</h1>
-<p>製作中です。</p>
+<div id="sa"></div>
+<iframe id="g" title="game" allow="autoplay; clipboard-write; web-share; gamepad"></iframe>
+<script>
+(()=>{
+const f=document.getElementById('g'),sa=document.getElementById('sa'),ONLY=".turn-never";
+let want=!ONLY,last='';
+function fit(){
+  const W=innerWidth,H=innerHeight,turned=H>W&&want,w=turned?H:W,h=turned?W:H,c=getComputedStyle(sa);
+  f.style.width=w+'px';f.style.height=h+'px';f.style.transform=turned?`translateX(${W}px) rotate(90deg)`:'none';
+  // 90度回すと、本体の上がゲームの左、右がゲームの上になる
+  const v={top:c.paddingTop,right:c.paddingRight,bottom:c.paddingBottom,left:c.paddingLeft};
+  const m=turned?{left:v.top,top:v.right,right:v.bottom,bottom:v.left}:v;
+  let doc;try{doc=f.contentDocument}catch(e){}
+  if(doc&&doc.documentElement)for(const k in m)doc.documentElement.style.setProperty('--sa-'+k,m[k]);
+  const key=[w,h,turned].join();
+  if(key!==last){last=key;try{f.contentWindow.dispatchEvent(new Event('resize'))}catch(e){}}
+}
+f.addEventListener('load',()=>{
+  let win;try{win=f.contentWindow;if(!/\/game\.html$/.test(win.location.pathname)){if(win.location.href!=='about:blank')location.href=win.location.href;return}}catch(e){return}
+  if(ONLY){const check=()=>{const on=!!win.document.querySelector(ONLY);if(on!==want){want=on;fit()}};new win.MutationObserver(check).observe(win.document.body,{subtree:true,attributes:true,attributeFilter:['class']});check()}
+  last='';fit();f.focus();
+});
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
+if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+fit();
+f.src='game.html'+location.search+location.hash;
+})();
+</script>
 </body>
 </html>
