@@ -24,7 +24,7 @@ body{position:fixed;inset:0}
 <iframe id="g" title="game" allow="autoplay; clipboard-write; web-share; gamepad"></iframe>
 <script>
 (()=>{
-const f=document.getElementById('g'),sa=document.getElementById('sa'),ONLY=".turn-never";
+const f=document.getElementById('g'),sa=document.getElementById('sa'),ONLY=null;
 let want=!ONLY,last='';
 function fit(){
   const W=innerWidth,H=innerHeight,turned=H>W&&want,w=turned?H:W,h=turned?W:H,c=getComputedStyle(sa);
